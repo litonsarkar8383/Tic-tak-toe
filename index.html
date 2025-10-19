@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Neon</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #0d0020;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .container {
+    text-align: center;
+  }
+
+  .start-screen {
+    display: block;
+  }
+
+  .game-screen {
+    display: none;
+  }
+
+  button {
+    background: linear-gradient(90deg, #ff0077, #6600ff);
+    border: none;
+    padding: 15px 35px;
+    border-radius: 30px;
+    color: white;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-gap: 10px;
+    justify-content: center;
+    margin-top: 30px;
+  }
+
+  .cell {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5em;
+    border-radius: 10px;
+    cursor: pointer;
+    background-color: rgba(255,255,255,0.05);
+    box-shadow: 0 0 15px #6600ff;
+    transition: 0.2s;
+  }
+
+  .cell:hover {
+    background-color: rgba(255,255,255,0.1);
+  }
+
+  .x {
+    color: #00bfff;
+    text-shadow: 0 0 15px #00bfff;
+  }
+
+  .o {
+    color: #ff0077;
+    text-shadow: 0 0 15px #ff0077;
+  }
+
+  .status {
+    margin-top: 20px;
+    font-size: 1.3em;
+  }
+
+  @media (max-width: 600px) {
+    .board {
+      grid-template-columns: repeat(3, 80px);
+      grid-gap: 8px;
+    }
+    .cell {
+      width: 80px;
+      height: 80px;
+      font-size: 2em;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="start-screen" id="startScreen">
+    <h1>Tic Tac Toe</h1>
+    <button onclick="startGame()">Start Game</button>
+  </div>
+
+  <div class="game-screen" id="gameScreen">
+    <h2 id="statusText">Player X's Turn</h2>
+    <div class="board" id="board"></div>
+    <button onclick="resetGame()" style="margin-top:20px;">Restart</button>
+  </div>
+</div>
+
+<script>
+  const startScreen = document.getElementById('startScreen');
+  const gameScreen = document.getElementById('gameScreen');
+  const board = document.getElementById('board');
+  const statusText = document.getElementById('statusText');
+
+  let currentPlayer = 'X';
+  let gameActive = true;
+  let cells = Array(9).fill('');
+
+  function startGame() {
+    startScreen.style.display = 'none';
+    gameScreen.style.display = 'block';
+    createBoard();
+  }
+
+  function createBoard() {
+    board.innerHTML = '';
+    cells.fill('');
+    currentPlayer = 'X';
+    statusText.textContent = "Player X's Turn";
+    gameActive = true;
+
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      cell.addEventListener('click', () => handleClick(i, cell));
+      board.appendChild(cell);
+    }
+  }
+
+  function handleClick(i, cell) {
+    if (!gameActive || cells[i] !== '') return;
+    cells[i] = currentPlayer;
+    cell.textContent = currentPlayer;
+    cell.classList.add(currentPlayer.toLowerCase());
+
+    if (checkWin()) {
+      statusText.textContent = `Player ${currentPlayer} Wins! 🎉`;
+      gameActive = false;
+    } else if (cells.every(c => c !== '')) {
+      statusText.textContent = "It's a Draw!";
+      gameActive = false;
+    } else {
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusText.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+  }
+
+  function checkWin() {
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+    return winPatterns.some(pattern => {
+      const [a,b,c] = pattern;
+      return cells[a] && cells[a] === cells[b] && cells[a] === cells[c];
+    });
+  }
+
+  function resetGame() {
+    createBoard();
+  }
+</script>
+</body>
+</html>
